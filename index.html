@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Kamal Jewellers</title>
+<style>
+  :root { --dark:#111827; --gold:#b45309; --gold-bright:#f59e0b; --ivory:#f5f3ef; --emerald:#047857; --red:#b91c1c; }
+  * { box-sizing:border-box; font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; }
+  body { margin:0; background:var(--ivory); color:var(--dark); padding-bottom:70px; }
+  #splash { position:fixed; inset:0; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:9999; transition:opacity 0.6s ease; }
+  #splash img { width:190px; height:190px; border-radius:24px; box-shadow:0 0 30px rgba(245,158,11,0.45); }
+  #splash p { color:#fcd34d; font-family:Georgia, serif; letter-spacing:2px; margin-top:16px; font-size:14px; }
+  header { background:var(--dark); color:#fff; padding:14px 16px; border-bottom:3px solid var(--gold-bright); position:sticky; top:0; z-index:100; display:flex; align-items:center; gap:12px; }
+  header img { width:46px; height:46px; border-radius:10px; border:1px solid var(--gold-bright); }
+  header h1 { margin:0; font-family:Georgia, serif; font-size:19px; color:var(--gold-bright); letter-spacing:0.5px; }
+  header .addr { font-size:10px; font-weight:700; color:#f3f4f6; margin-top:2px; line-height:1.3; }
+  .rate-strip { background:#fffbeb; border-bottom:1px solid #fcd34d; padding:8px 14px; font-size:12px; font-weight:700; color:#92400e; display:flex; justify-content:space-between; }
+  .nav { display:grid; grid-template-columns:repeat(5,1fr); background:#fff; border-bottom:1px solid #e5e7eb; position:sticky; top:77px; z-index:90; }
+  .nav button { background:none; border:none; padding:10px 4px; font-size:11px; font-weight:700; color:#4b5563; border-bottom:3px solid transparent; cursor:pointer; }
+  .nav button.active { color:var(--gold); border-bottom-color:var(--gold); background:#fffbeb; }
+  .container { padding:14px; max-width:720px; margin:auto; }
+  .card { background:#fff; border:1px solid #e5e0d8; border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 2px 6px rgba(0,0,0,0.04); }
+  .card h2 { margin:0 0 10px; font-family:Georgia, serif; font-size:16px; color:var(--dark); border-bottom:1px solid #f3f4f6; padding-bottom:6px; }
+  label { display:block; font-size:12px; font-weight:700; margin:8px 0 4px; color:#374151; }
+  input, select { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; background:#fff; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  .preset-bar { display:flex; gap:6px; margin-top:6px; }
+  .preset-bar button { flex:1; padding:7px; font-size:11px; font-weight:700; background:#fffbeb; color:var(--gold); border:1px solid #fcd34d; border-radius:6px; cursor:pointer; }
+  .btn { width:100%; padding:12px; border:none; border-radius:8px; font-size:14px; font-weight:700; color:#fff; cursor:pointer; margin-top:10px; }
+  .btn-green { background:var(--emerald); }
+  .btn-gold { background:var(--gold); }
+  .btn-dark { background:var(--dark); }
+  .btn-red { background:var(--red); }
+  .item-row { display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:8px; background:#fafafa; gap:10px; }
+  .item-row img { width:52px; height:52px; object-fit:cover; border-radius:6px; border:1px solid #d1d5db; }
+  .badge { display:inline-block; padding:2px 7px; font-size:11px; border-radius:99px; background:#fef3c7; color:#92400e; font-weight:700; }
+  .hidden { display:none !important; }
+  #billPreviewImg { width:100%; border:1px solid #111827; border-radius:6px; margin-top:8px; }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <img src="icon.png" alt="Kamal Jewellers">
+  <p>KAMAL JEWELLERS • SURAT</p>
+</div>
+
+<header>
+  <img src="icon.png" alt="Logo">
+  <div>
+    <h1>KAMAL JEWELLERS</h1>
+    <div class="addr">B-23, Green Terrace Apartment, Near Macdonald, L.P.Savani Road, Adajan, Surat.</div>
+  </div>
+</header>
+
+<div class="rate-strip" id="topRateStrip">Silver Rate: Not Set • Next Bill #458</div>
+
+<div class="nav">
+  <button class="active" onclick="showTab('tabRate', this)">1. Rate</button>
+  <button onclick="showTab('tabAdd', this)">2. Add Item</button>
+  <button onclick="showTab('tabBill', this)">3. Billing</button>
+  <button onclick="showTab('tabStock', this)">4. Stock</button>
+  <button onclick="showTab('tabHist', this)">5. History</button>
+</div>
+
+<div class="container">
+  <!-- TAB 1: RATE & GSTIN -->
+  <div id="tabRate" class="tab">
+    <div class="card">
+      <h2>Daily Silver Rate & Showroom Tax Setup</h2>
+      <label>1 kg Pure Silver Rate (₹) *</label>
+      <input type="number" id="inRate" placeholder="e.g. 92000">
+      <label>Showroom GSTIN Number *</label>
+      <input type="text" id="inGstin" value="24ABUPJ7310R1ZC">
+      <label>Next Auto Bill No. *</label>
+      <input type="number" id="inBillNo" value="458">
+      <button class="btn btn-green" onclick="saveSettings()">Save Rate & GSTIN</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: ADD ITEM -->
+  <div id="tabAdd" class="tab hidden">
+    <div class="card">
+      <h2>Catalog New Silver Jewellery Item</h2>
+      <label>Item Code / Tag No. *</label>
+      <input type="text" id="addCode" placeholder="e.g. KJ101">
+      <label>Item Name *</label>
+      <input type="text" id="addName" placeholder="e.g. Silver Payal / Kalash">
+      <div class="row">
+        <div>
+          <label>Net Weight (grams) *</label>
+          <input type="number" step="0.001" id="addWt" placeholder="e.g. 25.500">
+        </div>
+        <div>
+          <label>Purity / Touch (%) *</label>
+          <input type="number" step="0.1" id="addPur" value="92.5">
+        </div>
+      </div>
+      <div class="preset-bar">
+        <button type="button" onclick="document.getElementById('addPur').value='99.9'">Pure (99.9%)</button>
+        <button type="button" onclick="document.getElementById('addPur').value='92.5'">92.5%</button>
+        <button type="button" onclick="document.getElementById('addPur').value='70'">70% (Indian)</button>
+      </div>
+      <div class="row">
+        <div>
+          <label>Making Charge Mode *</label>
+          <select id="addMakeMode">
+            <option value="PERCENT">By Percentage (%)</option>
+            <option value="PER_GRAM">By Per Gram (₹/g)</option>
+          </select>
+        </div>
+        <div>
+          <label>Making Value *</label>
+          <input type="number" step="0.01" id="addMakeVal" placeholder="e.g. 12">
+        </div>
+      </div>
+      <label>Item Photo (Optional — Shown on Bill)</label>
+      <input type="file" id="addPhoto" accept="image/*">
+      <button class="btn btn-green" onclick="addItem()">+ Save Item to Stock</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: BILLING -->
+  <div id="tabBill" class="tab hidden">
+    <div class="card">
+      <h2>Select Items from Stock</h2>
+      <input type="text" id="billSearch" placeholder="Search by Code or Name..." oninput="renderBillStock()">
+      <div id="billStockList" style="margin-top:10px; max-height:210px; overflow-y:auto;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Customer Details & Optional GST</h2>
+      <div class="row">
+        <div>
+          <label>Customer Name</label>
+          <input type="text" id="custName" placeholder="Customer Name">
+        </div>
+        <div>
+          <label>Mobile Number</label>
+          <input type="tel" id="custMob" placeholder="Mobile No.">
+        </div>
+      </div>
+      <label>Customer Address</label>
+      <input type="text" id="custAddr" placeholder="Address">
+
+      <div class="row" style="margin-top:6px;">
+        <div>
+          <label>Include GST?</label>
+          <select id="gstMode" onchange="updateCartTotals()">
+            <option value="YES">Yes (Add GST)</option>
+            <option value="NO">No (Without GST)</option>
+          </select>
+        </div>
+        <div>
+          <label>GST %</label>
+          <input type="number" step="0.1" id="gstPct" value="3.0" oninput="updateCartTotals()">
+        </div>
+      </div>
+
+      <div id="cartList" style="margin-top:10px;"></div>
+      <div id="cartTotals" style="background:#fffbeb; border:1px solid #fcd34d; padding:10px; border-radius:8px; margin-top:8px; font-size:13px; font-weight:700; text-align:right;">
+        Total Before GST: ₹0.00
+      </div>
+
+      <div class="row">
+        <button class="btn btn-green" onclick="generateInvoice(true)">Bill (With GST)</button>
+        <button class="btn btn-dark" onclick="generateInvoice(false)">Estimate (No GST)</button>
+      </div>
+    </div>
+
+    <div id="invoiceResultCard" class="card hidden">
+      <h2>Watermarked Kamal Jewellers Bill</h2>
+      <canvas id="billCanvas" class="hidden"></canvas>
+      <img id="billPreviewImg" alt="Generated Bill">
+      <button class="btn btn-gold" onclick="downloadBillPng()">Download / Share Bill Image</button>
+      <button class="btn btn-red" id="btnCompleteSale" onclick="completeSale()">Complete Sale, Archive & Remove Sold Stock</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: ACTIVE STOCK -->
+  <div id="tabStock" class="tab hidden">
+    <div class="card">
+      <h2>Saved Active Showroom Stock</h2>
+      <div id="activeStockList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: SALES HISTORY -->
+  <div id="tabHist" class="tab hidden">
+    <div class="card">
+      <h2>Archived Bills & Sales History</h2>
+      <div id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+  <script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const s = document.getElementById('splash');
+    s.style.opacity = '0';
+    setTimeout(() => s.remove(), 600);
+  }, 1400);
+  loadSettingsUI();
+  renderBillStock();
+  renderActiveStock();
+  renderHistory();
+});
+
+function getDB(k, def) { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } }
+function setDB(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+let settings = getDB('kj_settings', { rate: 0, gstin: '24ABUPJ7310R1ZC', nextBill: 458 });
+let items = getDB('kj_items', []);
+let historyData = getDB('kj_history', []);
+let cart = [];
+let currentBillPayload = null;
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (id === 'tabBill') renderBillStock();
+  if (id === 'tabStock') renderActiveStock();
+  if (id === 'tabHist') renderHistory();
+}
+
+function loadSettingsUI() {
+  if (settings.rate > 0) document.getElementById('inRate').value = settings.rate;
+  document.getElementById('inGstin').value = settings.gstin || '24ABUPJ7310R1ZC';
+  document.getElementById('inBillNo').value = settings.nextBill || 458;
+  document.getElementById('topRateStrip').textContent = settings.rate > 0
+    ? `999 Silver: ₹${settings.rate.toLocaleString('en-IN')}/kg (₹${(settings.rate/1000).toFixed(2)}/g) • Next Bill #${settings.nextBill}`
+    : `Silver Rate: Not Set • Next Bill #${settings.nextBill}`;
+}
+
+function saveSettings() {
+  const r = parseFloat(document.getElementById('inRate').value);
+  const g = document.getElementById('inGstin').value.trim().toUpperCase() || '24ABUPJ7310R1ZC';
+  const b = parseInt(document.getElementById('inBillNo').value);
+  if (!r || r <= 0 || !b || b <= 0) return alert('Enter valid positive Silver Rate and Bill No.');
+  settings = { rate: r, gstin: g, nextBill: b };
+  setDB('kj_settings', settings);
+  loadSettingsUI();
+  alert('Settings saved!');
+}
+
+function addItem() {
+  const code = document.getElementById('addCode').value.trim().toUpperCase();
+  const name = document.getElementById('addName').value.trim();
+  const wt = parseFloat(document.getElementById('addWt').value);
+  const pur = parseFloat(document.getElementById('addPur').value);
+  const mode = document.getElementById('addMakeMode').value;
+  const mval = parseFloat(document.getElementById('addMakeVal').value);
+  if (!code || !name || !wt || wt <= 0 || !pur || isNaN(mval)) return alert('Fill all required item fields.');
+  if (items.some(x => x.code === code)) return alert('Item Code already exists.');
+
+  const fileInput = document.getElementById('addPhoto');
+  const finishSave = (imgData) => {
+    items.push({ code, name, wt, pur, mode, mval, img: imgData || '' });
+    setDB('kj_items', items);
+    ['addCode','addName','addWt','addMakeVal','addPhoto'].forEach(id => document.getElementById(id).value = '');
+    alert(`${name} (${code}) added to stock!`);
+    renderActiveStock();
+  };
+
+  if (fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement('canvas');
+        const scale = Math.min(180 / im.width, 180 / im.height, 1);
+        c.width = im.width * scale; c.height = im.height * scale;
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        finishSave(c.toDataURL('image/jpeg', 0.8));
+      };
+      im.src = e.target.result;
+    };
+    reader.readAsDataURL(fileInput.files[0]);
+  } else {
+    finishSave('');
+  }
+}
+
+function renderBillStock() {
+  const q = (document.getElementById('billSearch').value || '').toLowerCase();
+  const div = document.getElementById('billStockList');
+  div.innerHTML = '';
+  items.filter(it => it.code.toLowerCase().includes(q) || it.name.toLowerCase().includes(q)).forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      ${it.img ? `<img src="${it.img}">` : ''}
+      <div style="flex:1">
+        <b>${it.name}</b> <span class="badge">${it.code}</span><br>
+        <small>${it.wt.toFixed(3)}g • ${it.pur}% • Making: ${it.mode==='PERCENT'?it.mval+'%':'₹'+it.mval+'/g'}</small>
+      </div>
+      <button style="background:#1d4ed8;color:#fff;border:none;padding:8px 12px;border-radius:6px;font-weight:700;" onclick="addToCart('${it.code}')">+ Add</button>
+    `;
+    div.appendChild(row);
+  });
+}
+
+function addToCart(code) {
+  if (settings.rate <= 0) return alert('Set today\'s silver rate in Tab 1 first.');
+  if (cart.some(c => c.code === code)) return alert('Already added to bill.');
+  const found = items.find(x => x.code === code);
+  if (found) { cart.push({...found}); updateCartTotals(); }
+}
+
+function removeFromCart(idx) { cart.splice(idx, 1); updateCartTotals(); }
+
+function updateCartTotals() {
+  const list = document.getElementById('cartList');
+  list.innerHTML = '';
+  const rateG = (settings.rate || 0) / 1000;
+  let totS = 0, totM = 0;
+
+  cart.forEach((it, idx) => {
+    const sv = it.wt * rateG * (it.pur / 100);
+    const mv = it.mode === 'PERCENT' ? sv * (it.mval / 100) : it.wt * it.mval;
+    totS += sv; totM += mv;
+    const d = document.createElement('div');
+    d.className = 'item-row';
+    d.innerHTML = `<div><b>${it.name}</b> (${it.code})<br><small>${it.wt.toFixed(3)}g | ₹${(sv+mv).toFixed(2)}</small></div>
+      <button style="background:#b91c1c;color:#fff;border:none;padding:6px 10px;border-radius:6px;" onclick="removeFromCart(${idx})">X</button>`;
+    list.appendChild(d);
+  });
+
+  const before = totS + totM;
+  const applyGst = document.getElementById('gstMode').value === 'YES';
+  const pct = applyGst ? (parseFloat(document.getElementById('gstPct').value) || 0) : 0;
+  const gstAmt = before * (pct / 100);
+  const grand = before + gstAmt;
+
+  document.getElementById('cartTotals').innerHTML = applyGst
+    ? `Before GST: ₹${before.toFixed(2)}<br>GST (${pct}%): ₹${gstAmt.toFixed(2)}<br><span style="color:#047857;font-size:16px;">Grand Total: ₹${grand.toFixed(2)}</span>`
+    : `<span style="color:#047857;font-size:16px;">Total (Without GST): ₹${before.toFixed(2)}</span>`;
+}
+
+function detectHSN(list) {
+  const vessels = ['coin','bar','kalash','thali','bowl','glass','katori','spoon','idol','murti','diya','vessel','utensil','plate','lota'];
+  return list.some(i => vessels.some(k => i.name.toLowerCase().includes(k))) ? '711411' : '711311';
+}
+
+function numToWords(num) {
+  const a = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const b = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const two = n => n < 20 ? a[n] : b[Math.floor(n/10)] + (n%10 ? ' '+a[n%10] : '');
+  const three = n => n >= 100 ? a[Math.floor(n/100)] + ' Hundred' + (n%100 ? ' '+two(n%100) : '') : two(n);
+  let r = Math.round(num); if (!r) return 'Zero Rupees Only';
+  let out = [];
+  if (Math.floor(r/10000000)) { out.push(three(Math.floor(r/10000000))+' Crore'); r %= 10000000; }
+  if (Math.floor(r/100000)) { out.push(three(Math.floor(r/100000))+' Lakh'); r %= 100000; }
+  if (Math.floor(r/1000)) { out.push(three(Math.floor(r/1000))+' Thousand'); r %= 1000; }
+  if (r) out.push(three(r));
+  return out.join(' ') + ' Rupees Only';
+}
+
+async function generateInvoice(withGst, archivedRec = null) {
+  const activeCart = archivedRec ? archivedRec.items : cart;
+  if (!activeCart.length) return alert('Add at least one item to the bill.');
+
+  const rateKg = archivedRec ? archivedRec.rate : settings.rate;
+  const rateG = rateKg / 1000;
+  const gstPct = archivedRec ? archivedRec.gstPct : (withGst ? (parseFloat(document.getElementById('gstPct').value) || 3.0) : 0);
+  const isGst = gstPct > 0;
+  const billNo = archivedRec ? archivedRec.billNo : settings.nextBill;
+  const dateStr = archivedRec ? archivedRec.date : new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+  const cName = archivedRec ? archivedRec.cName : (document.getElementById('custName').value.trim() || 'Walk-in Customer');
+  const cMob = archivedRec ? archivedRec.cMob : (document.getElementById('custMob').value.trim() || 'N/A');
+  const cAddr = archivedRec ? archivedRec.cAddr : (document.getElementById('custAddr').value.trim() || 'Surat');
+
+  let totS = 0, totM = 0;
+  const computed = activeCart.map(it => {
+    const sv = it.wt * rateG * (it.pur / 100);
+    const mv = it.mode === 'PERCENT' ? sv * (it.mval / 100) : it.wt * it.mval;
+    totS += sv; totM += mv;
+    return { ...it, sv, mv, sub: sv + mv, mLbl: it.mode === 'PERCENT' ? it.mval+'%' : '₹'+it.mval+'/g' };
+  });
+
+  const before = totS + totM;
+  const gstAmt = before * (gstPct / 100);
+  const grand = before + gstAmt;
+  const autoHsn = detectHSN(computed);
+
+  const canvas = document.getElementById('billCanvas');
+  const W = 900, rowH = 84, bodyH = Math.max(260, computed.length * rowH + 20), H = 530 + bodyH;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  // Diagonal Watermark
+  ctx.save();
+  ctx.translate(W/2, H/2);
+  ctx.rotate(-25 * Math.PI / 180);
+  ctx.font = 'bold 54px Georgia';
+  ctx.fillStyle = 'rgba(180, 83, 9, 0.14)';
+  ctx.textAlign = 'center';
+  ctx.fillText('KAMAL JEWELLERS', 0, 0);
+  ctx.restore();
+
+  const x1 = 24, x2 = W - 24;
+  ctx.strokeStyle = '#111827'; ctx.lineWidth = 2;
+  ctx.strokeRect(x1, 18, x2 - x1, H - 36);
+
+  ctx.fillStyle = '#111827'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(isGst ? `GSTIN : ${settings.gstin}` : 'ESTIMATE MEMO', x1 + 12, 38);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#7c2d12';
+  ctx.fillText('|| શ્રી ગણેશાય નમઃ ||', W/2, 38);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#111827';
+  ctx.fillText('State : Gujarat  Code 24', x2 - 12, 38);
+
+  ctx.textAlign = 'center'; ctx.font = 'bold 34px Georgia';
+  ctx.fillText('Kamal Jewellers', W/2, 76);
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('B-23, Green Terrace Apartment, Near Macdonald, L.P.Savani Road, Adajan, Surat.', W/2, 100);
+
+  // Customer Grid
+  const gy = 118, gMid = 510, rh = 28;
+  ctx.lineWidth = 1;
+  for (let r = 0; r < 4; r++) {
+    ctx.strokeRect(x1, gy + r*rh, gMid - x1, rh);
+    ctx.strokeRect(gMid, gy + r*rh, x2 - gMid, rh);
+  }
+  ctx.textAlign = 'left'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(`Name : ${cName}`, x1 + 8, gy + 18);
+  ctx.font = '12px sans-serif';
+  ctx.fillText(`Add. : ${cAddr.slice(0,44)}`, x1 + 8, gy + rh + 18);
+  ctx.fillText(`Phone : ${cMob}`, x1 + 8, gy + 2*rh + 18);
+  ctx.fillText('State : Gujarat (24)', x1 + 8, gy + 3*rh + 18);
+
+  ctx.textAlign = 'center'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(isGst ? 'DEBIT | TAX INVOICE | ORIGINAL' : 'ESTIMATE SLIP (WITHOUT GST)', (gMid + x2)/2, gy + 18);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 14px sans-serif';
+  ctx.fillText(`Bill No. : ${billNo}`, gMid + 10, gy + rh + 19);
+  ctx.fillStyle = '#111827'; ctx.font = '12px sans-serif';
+  ctx.fillText(`Date : ${dateStr} | Rate: ₹${rateKg}/kg`, gMid + 10, gy + 2*rh + 18);
+  ctx.fillText('Place of Supply : Surat, Gujarat', gMid + 10, gy + 3*rh + 18);
+
+  // Table Headers
+  const ty = gy + 4*rh, hh = 32;
+  const cx = [x1, 70, 148, 410, 475, 520, 610, 715, x2];
+  ctx.fillStyle = '#f3f4f6'; ctx.fillRect(x1, ty, x2 - x1, hh); ctx.strokeRect(x1, ty, x2 - x1, hh);
+  const headers = ['Sr.', 'Photo', 'Particulars', 'HSN', 'Pcs', 'Net Wt', 'Making', 'Amount (₹)'];
+  ctx.fillStyle = '#111827'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  headers.forEach((h, i) => ctx.fillText(h, (cx[i]+cx[i+1])/2, ty + 21));
+
+  const bTop = ty + hh, bBot = bTop + bodyH;
+  ctx.strokeRect(x1, bTop, x2 - x1, bodyH);
+  cx.slice(1, -1).forEach(xl => { ctx.beginPath(); ctx.moveTo(xl, ty); ctx.lineTo(xl, bBot); ctx.stroke(); });
+
+  let cy = bTop + 8;
+  for (let i = 0; i < computed.length; i++) {
+    const it = computed[i];
+    ctx.textAlign = 'center'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(String(i + 1), (cx[0]+cx[1])/2, cy + 36);
+    if (it.img) {
+      await new Promise(res => {
+        const im = new Image();
+        im.onload = () => { ctx.drawImage(im, cx[1] + 6, cy + 2, 64, 64); res(); };
+        im.onerror = res;
+        im.src = it.img;
+      });
+    }
+    ctx.textAlign = 'left'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(it.name, cx[2] + 8, cy + 24);
+    ctx.font = '11px sans-serif'; ctx.fillStyle = '#4b5563';
+    ctx.fillText(`Code: ${it.code} | Touch: ${it.pur}%`, cx[2] + 8, cy + 44);
+    ctx.fillStyle = '#111827'; ctx.textAlign = 'center'; ctx.font = '12px sans-serif';
+    ctx.fillText(detectHSN([it]), (cx[3]+cx[4])/2, cy + 36);
+    ctx.fillText('1', (cx[4]+cx[5])/2, cy + 36);
+    ctx.fillText(`${it.wt.toFixed(3)}g`, (cx[5]+cx[6])/2, cy + 36);
+    ctx.fillText(it.mLbl, (cx[6]+cx[7])/2, cy + 36);
+    ctx.textAlign = 'right'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(it.sub.toFixed(2), cx[8] - 8, cy + 36);
+    cy += rowH;
+  }
+
+  // Auto-Ticked HSN Bar
+  const hy = bBot, hh2 = 32;
+  ctx.strokeRect(x1, hy, x2 - x1, hh2);
+  let hx = x1 + 10;
+  [['711311','S. Jewellery 711311'],['711411','S. Vessels/Coins 711411'],['711319','G. Jewellery 711319'],['711419','G. Coin 711419']].forEach(([hc, hl]) => {
+    const tick = autoHsn === hc;
+    ctx.strokeRect(hx, hy + 9, 13, 13);
+    if (tick) { ctx.beginPath(); ctx.moveTo(hx+2, hy+15); ctx.lineTo(hx+5, hy+19); ctx.lineTo(hx+11, hy+11); ctx.stroke(); }
+    ctx.textAlign = 'left'; ctx.font = tick ? 'bold 11px sans-serif' : '11px sans-serif';
+    ctx.fillText(hl, hx + 18, hy + 20);
+    hx += 172;
+  });
+  ctx.textAlign = 'right'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('BIS HM/C 7290109918', x2 - 10, hy + 20);
+
+  // Totals & Words
+  const fy = hy + hh2, fh = 136, splitX = 600;
+  ctx.strokeRect(x1, fy, splitX - x1, fh);
+  ctx.strokeRect(splitX, fy, x2 - splitX, fh);
+  ctx.textAlign = 'left'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(`Rs. In Words: ${numToWords(grand)}`, x1 + 8, fy + 20);
+  ctx.fillText('Receipt Detail: Cash / UPI / Bank', x1 + 8, fy + 48);
+  ctx.fillText('Terms: Subject To Surat Jurisdiction Only E. & O. E.', x1 + 8, fy + 76);
+
+  const hp = (gstPct/2).toFixed(2), ha = (gstAmt/2).toFixed(2);
+  const rRows = [
+    ['TOTAL', before.toFixed(2)],
+    [isGst ? `CGST @ ${hp}%` : 'CGST', isGst ? ha : '0.00'],
+    [isGst ? `SGST @ ${hp}%` : 'SGST', isGst ? ha : '0.00'],
+    ['Grand TOTAL', `₹${grand.toFixed(2)}`]
+  ];
+  rRows.forEach(([rl, rv], idx) => {
+    const ry = fy + idx * (fh/4);
+    if (idx > 0) { ctx.beginPath(); ctx.moveTo(splitX, ry); ctx.lineTo(x2, ry); ctx.stroke(); }
+    ctx.textAlign = 'left'; ctx.font = idx===3 ? 'bold 14px sans-serif' : 'bold 12px sans-serif';
+    ctx.fillText(rl, splitX + 10, ry + 22);
+    ctx.textAlign = 'right';
+    ctx.fillText(rv, x2 - 10, ry + 22);
+  });
+
+  const sy = fy + fh;
+  ctx.textAlign = 'left'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText("Customer's Signatory", x1 + 12, sy + 44);
+  ctx.textAlign = 'right';
+  ctx.fillText('For, Kamal Jewellers', x2 - 12, sy + 22);
+  ctx.fillText('Authorised Signatory', x2 - 12, sy + 48);
+
+  const dataUrl = canvas.toDataURL('image/png');
+  document.getElementById('billPreviewImg').src = dataUrl;
+  document.getElementById('invoiceResultCard').classList.remove('hidden');
+  document.getElementById('btnCompleteSale').classList.toggle('hidden', !!archivedRec);
+
+  currentBillPayload = { billNo, date: dateStr, cName, cMob, cAddr, rate: rateKg, gstPct, grand, items: computed, dataUrl };
+}
+
+function downloadBillPng() {
+  if (!currentBillPayload) return;
+  const a = document.createElement('a');
+  a.href = currentBillPayload.dataUrl;
+  a.download = `Kamal_Jewellers_Bill_${currentBillPayload.billNo}.png`;
+  a.click();
+}
+
+function completeSale() {
+  if (!currentBillPayload) return;
+  if (!confirm(`Complete Bill #${currentBillPayload.billNo} (₹${currentBillPayload.grand.toFixed(2)}) & delete sold items from stock?`)) return;
+  historyData.unshift(currentBillPayload);
+  setDB('kj_history', historyData);
+  const soldCodes = new Set(currentBillPayload.items.map(i => i.code));
+  items = items.filter(it => !soldCodes.has(it.code));
+  setDB('kj_items', items);
+  settings.nextBill += 1;
+  setDB('kj_settings', settings);
+  cart = [];
+  updateCartTotals();
+  loadSettingsUI();
+  renderBillStock();
+  document.getElementById('invoiceResultCard').classList.add('hidden');
+  alert(`Bill #${currentBillPayload.billNo} archived! Next Bill is #${settings.nextBill}.`);
+}
+
+function renderActiveStock() {
+  const div = document.getElementById('activeStockList');
+  div.innerHTML = items.length ? '' : '<p style="color:#6b7280;font-size:13px;">No items in stock yet.</p>';
+  items.forEach((it, idx) => {
+    const r = document.createElement('div');
+    r.className = 'item-row';
+    r.innerHTML = `${it.img ? `<img src="${it.img}">` : ''}
+      <div style="flex:1"><b>${it.name}</b> <span class="badge">${it.code}</span><br><small>${it.wt.toFixed(3)}g • ${it.pur}%</small></div>
+      <button style="background:#b91c1c;color:#fff;border:none;padding:6px 10px;border-radius:6px;" onclick="deleteStock(${idx})">Delete</button>`;
+    div.appendChild(r);
+  });
+}
+
+function deleteStock(idx) {
+  if (confirm('Remove this item from stock?')) { items.splice(idx, 1); setDB('kj_items', items); renderActiveStock(); }
+}
+
+function renderHistory() {
+  const div = document.getElementById('historyList');
+  div.innerHTML = historyData.length ? '' : '<p style="color:#6b7280;font-size:13px;">No archived sales yet.</p>';
+  historyData.forEach((rec, idx) => {
+    const r = document.createElement('div');
+    r.className = 'item-row';
+    r.innerHTML = `<div><b>Bill #${rec.billNo}</b> • ${rec.cName}<br><small>${rec.date} • ₹${rec.grand.toFixed(2)}</small></div>
+      <button style="background:#1d4ed8;color:#fff;border:none;padding:7px 12px;border-radius:6px;font-weight:700;" onclick="viewOldBill(${idx})">View</button>`;
+    div.appendChild(r);
+  });
+}
+
+function viewOldBill(idx) {
+  showTab('tabBill', document.querySelectorAll('.nav button')[2]);
+  generateInvoice(historyData[idx].gstPct > 0, historyData[idx]);
+}
+</script>
+</body>
+</html>
